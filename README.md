@@ -2,7 +2,7 @@
 [English](#english) | [日本語](#%E6%97%A5%E6%9C%AC%E8%AA%9E)
 
 --------------------------------------------------------------------------------
-<img width="1889" height="1024" alt="image" src="https://github.com/user-attachments/assets/f9d5d112-dcc0-45cc-adaf-fcb14f9f0023" />
+<img width="1894" height="1021" alt="image" src="https://github.com/user-attachments/assets/5d027a78-481d-4337-9117-deba82957eee" />
 
 --------------------------------------------------------------------------------
 
