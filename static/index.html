@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ImageResizer - Batch Image Resizer & Converter</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="brand">
+        <h1>ImageResizer</h1>
+        <span class="badge">Local Mode</span>
+      </div>
+      <div class="preset-bar">
+        <label for="presetSelect">Preset:</label>
+        <select id="presetSelect"></select>
+        <button type="button" id="savePresetBtn" class="btn btn-secondary btn-sm">Save Current</button>
+        <button type="button" id="deletePresetBtn" class="btn btn-ghost btn-sm" title="Delete custom preset">Delete</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left Column: Settings -->
+      <section class="panel settings-panel">
+        <h2>Conversion Settings</h2>
+
+        <!-- Resize Mode -->
+        <div class="form-group">
+          <label class="group-title">1. Resize Mode</label>
+          <div class="radio-grid">
+            <label class="radio-card">
+              <input type="radio" name="resizeMode" value="width" checked>
+              <span>Width</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="resizeMode" value="height">
+              <span>Height</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="resizeMode" value="long_edge">
+              <span>Long Edge</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="resizeMode" value="none">
+              <span>Original</span>
+            </label>
+          </div>
+
+          <div id="sizeInputRow" class="inline-row mt-8">
+            <input type="number" id="targetPx" min="1" max="30000" value="1200" class="input-num">
+            <span class="unit">px</span>
+            <label class="checkbox-label ml-auto">
+              <input type="checkbox" id="noUpscale" checked>
+              <span>Do not upscale smaller images</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Output Format & Quality -->
+        <div class="form-group">
+          <label class="group-title">2. Output Format &amp; Quality</label>
+          <div class="inline-row">
+            <select id="outputFormat" class="select-box">
+              <option value="webp" selected>WebP (.webp)</option>
+              <option value="jpeg">JPEG (.jpg)</option>
+              <option value="png">PNG (.png)</option>
+              <option value="original">Keep Original Format</option>
+            </select>
+
+            <div id="qualityBox" class="quality-box">
+              <span>Quality: <strong id="qualityVal">85</strong>%</span>
+              <input type="range" id="qualitySlider" min="1" max="100" value="85">
+            </div>
+          </div>
+
+          <!-- Background color for transparent -> JPEG conversion -->
+          <div id="bgColorBox" class="sub-box mt-8">
+            <div class="inline-row">
+              <span class="sub-label">Transparent to JPEG background:</span>
+              <input type="color" id="bgColorPicker" value="#ffffff">
+              <code id="bgColorHex">#FFFFFF</code>
+              <div class="swatches">
+                <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff;" title="White"></button>
+                <button type="button" class="swatch" data-color="#000000" style="background:#000000;" title="Black"></button>
+                <button type="button" class="swatch" data-color="#f3f4f6" style="background:#f3f4f6;" title="Light Gray"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target Max File Size -->
+        <div class="form-group">
+          <label class="checkbox-label group-title">
+            <input type="checkbox" id="enableMaxSize">
+            <span>3. Target Max File Size</span>
+          </label>
+          <div id="maxSizeOptions" class="sub-box disabled">
+            <div class="inline-row">
+              <input type="number" id="maxSizeValue" min="1" step="any" value="500" class="input-num">
+              <select id="maxSizeUnit" class="select-box-sm">
+                <option value="KB" selected>KB max</option>
+                <option value="MB">MB max</option>
+              </select>
+            </div>
+            <label class="checkbox-label mt-6">
+              <input type="checkbox" id="autoShrinkForSize" checked>
+              <span>Auto-downscale resolution if min quality exceeds limit</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Metadata & Filenames -->
+        <div class="form-group">
+          <label class="group-title">4. Metadata &amp; Filename</label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="keepMetadata">
+            <span>Keep metadata (Exif, camera info — stripped by default)</span>
+          </label>
+          <div class="inline-row mt-8">
+            <input type="text" id="prefixInput" placeholder="Prefix (e.g. web_)" class="input-text">
+            <input type="text" id="suffixInput" placeholder="Suffix (e.g. _resized)" class="input-text">
+          </div>
+          <p class="hint">* Duplicate filenames are automatically numbered as <code>(1)</code>, <code>(2)</code>, etc.</p>
+        </div>
+
+        <!-- Output Folder -->
+        <div class="form-group">
+          <label class="group-title">5. Output Folder</label>
+          <div class="inline-row">
+            <input type="text" id="outputDirInput" class="input-text flex-1" readonly>
+            <button type="button" id="browseDirBtn" class="btn btn-secondary">Browse...</button>
+            <button type="button" id="openDirBtn" class="btn btn-secondary" title="Open output folder">Open</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Drop Zone & File List -->
+      <section class="panel files-panel">
+        <div id="dropZone" class="drop-zone">
+          <div class="drop-icon">🖼️</div>
+          <p class="drop-main">Drag &amp; drop images or folders here</p>
+          <p class="drop-sub">Supported formats: JPEG / PNG / WebP / BMP / GIF (static) / TIFF</p>
+          <div class="drop-actions">
+            <button type="button" id="selectFilesBtn" class="btn btn-secondary">Select Images</button>
+            <button type="button" id="selectFolderBtn" class="btn btn-secondary">Select Folder</button>
+          </div>
+          <input type="file" id="fileInput" multiple accept="image/*" hidden>
+          <input type="file" id="folderInput" webkitdirectory multiple hidden>
+        </div>
+
+        <div class="list-header">
+          <span id="fileCountLabel">Selected images: 0</span>
+          <button type="button" id="clearListBtn" class="btn btn-ghost btn-sm" disabled>Clear List</button>
+        </div>
+
+        <div id="fileList" class="file-list">
+          <div class="empty-state">Add images to display them here</div>
+        </div>
+
+        <!-- Progress & Action Footer -->
+        <div class="action-footer">
+          <div id="progressArea" class="progress-area hidden">
+            <div class="progress-top">
+              <span id="progressText">Processing...</span>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div id="progressBarFill" class="progress-bar-fill"></div>
+            </div>
+          </div>
+
+          <div id="summaryBanner" class="summary-banner hidden"></div>
+
+          <div class="run-buttons">
+            <button type="button" id="startBtn" class="btn btn-primary btn-lg" disabled>Start Batch Conversion</button>
+            <button type="button" id="cancelBtn" class="btn btn-danger btn-lg hidden">Cancel</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
